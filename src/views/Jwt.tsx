@@ -75,10 +75,10 @@ export function Jwt() {
           </Card>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card title="Header" aside={<CopyButton text={header} small />}>
+            <Card title="Header" aside={<CopyButton text={header} name="header" small />}>
               <Code label="Header JSON" value={header} rows={6} />
             </Card>
-            <Card title="Payload" aside={<CopyButton text={payload} small />}>
+            <Card title="Payload" aside={<CopyButton text={payload} name="payload" small />}>
               <Code label="Payload JSON" value={payload} rows={12} />
             </Card>
           </div>

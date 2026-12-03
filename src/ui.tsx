@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 export function Card({ title, aside, children, className = '' }: { title?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
@@ -120,10 +120,24 @@ export function Select<T extends string>({ label, value, onChange, options }: { 
   )
 }
 
-/** Mutually exclusive options shown as a row of buttons. */
+/**
+ * Mutually exclusive options shown as a row of buttons. Follows the radio group keyboard pattern:
+ * one tab stop, arrow keys move and select.
+ */
 export function Segmented<T extends string>({ label, value, onChange, options }: { label: string; value: T; onChange: (v: T) => void; options: { value: T; label: string }[] }) {
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    const i = options.findIndex((o) => o.value === value)
+    let next = step === undefined ? -1 : (i + step + options.length) % options.length
+    if (e.key === 'Home') next = 0
+    if (e.key === 'End') next = options.length - 1
+    if (next < 0) return
+    e.preventDefault()
+    onChange(options[next].value)
+    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next]?.focus()
+  }
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-lg border border-line bg-paper p-0.5">
+    <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown} className="inline-flex max-w-full overflow-x-auto rounded-lg border border-line bg-paper p-0.5">
       {options.map((o) => {
         const on = o.value === value
         return (
@@ -132,6 +146,7 @@ export function Segmented<T extends string>({ label, value, onChange, options }:
             type="button"
             role="radio"
             aria-checked={on}
+            tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.value)}
             className={`min-h-9 shrink-0 rounded-md px-3 text-sm whitespace-nowrap ${on ? 'bg-card font-medium text-ink shadow-sm' : 'text-muted hover:text-ink'}`}
           >
@@ -183,8 +198,12 @@ export function Button({
   )
 }
 
-/** Copies `text` and says so for a moment. */
-export function CopyButton({ text, label = 'Copy', small }: { text: string; label?: string; small?: boolean }) {
+/**
+ * Copies `text` and says so for a moment. `name` says what gets copied, so a screen reader hears
+ * "Copy payload" instead of a row of identical "Copy" buttons. The confirmation goes through a
+ * separate status region because a button whose own text changes is not reliably announced.
+ */
+export function CopyButton({ text, label = 'Copy', name, small }: { text: string; label?: string; name?: string; small?: boolean }) {
   const [done, setDone] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -198,14 +217,26 @@ export function CopyButton({ text, label = 'Copy', small }: { text: string; labe
       // Clipboard blocked: the text is still selectable.
     }
   }
+  const aria = name ? `${label} ${name}` : undefined
+  const status = (
+    <span role="status" className="sr-only">
+      {done ? 'Copied' : ''}
+    </span>
+  )
   return small ? (
-    <button type="button" onClick={copy} disabled={!text} className="min-h-8 shrink-0 rounded-md px-2 text-xs font-medium text-muted hover:text-ink disabled:opacity-35" aria-live="polite">
-      {done ? 'Copied' : label}
-    </button>
+    <>
+      <button type="button" onClick={copy} disabled={!text} aria-label={aria} className="min-h-8 shrink-0 rounded-md px-2 text-xs font-medium text-muted hover:text-ink disabled:opacity-35">
+        {done ? 'Copied' : label}
+      </button>
+      {status}
+    </>
   ) : (
-    <Button onClick={copy} disabled={!text}>
-      <span aria-live="polite">{done ? 'Copied' : label}</span>
-    </Button>
+    <>
+      <Button onClick={copy} disabled={!text} label={aria}>
+        {done ? 'Copied' : label}
+      </Button>
+      {status}
+    </>
   )
 }
 
@@ -238,8 +269,10 @@ export function Rows({ rows }: { rows: { label: string; value: string }[] }) {
       {rows.map((r) => (
         <div key={r.label} className="flex flex-wrap items-center gap-x-4 gap-y-0.5 py-2 sm:flex-nowrap">
           <dt className="w-full shrink-0 text-[13px] text-muted sm:w-44">{r.label}</dt>
-          <dd className="min-w-0 flex-1 font-mono text-[13px] break-all">{r.value}</dd>
-          <CopyButton text={r.value} small />
+          <dd className="flex min-w-0 flex-1 items-center gap-x-4">
+            <span className="min-w-0 flex-1 font-mono text-[13px] break-all">{r.value}</span>
+            <CopyButton text={r.value} name={r.label} small />
+          </dd>
         </div>
       ))}
     </dl>
