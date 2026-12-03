@@ -83,27 +83,37 @@ export function Uuid() {
       </Card>
 
       <Card title="Inspect a UUID">
-        <TextField label="UUID" value={check} onChange={setCheck} mono placeholder="0190a7e4-6b4c-7d3a-9f1e-2c5b8a0d4e6f" />
-        {check.trim() && (
-          <div className="mt-3 text-sm">
-            {info ? (
-              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-                <dt className="text-muted">Version</dt>
-                <dd>{info.version}</dd>
-                <dt className="text-muted">Variant</dt>
-                <dd>{info.variant}</dd>
-                {info.time && (
-                  <>
-                    <dt className="text-muted">Created</dt>
-                    <dd>{fmt.format(info.time)}</dd>
-                  </>
-                )}
-              </dl>
-            ) : (
-              <p className="text-warn">Not a UUID. Expected 32 hex digits in 8-4-4-4-12 groups.</p>
-            )}
-          </div>
-        )}
+        <TextField
+          label="UUID"
+          value={check}
+          onChange={setCheck}
+          mono
+          placeholder="0190a7e4-6b4c-7d3a-9f1e-2c5b8a0d4e6f"
+          invalid={!!check.trim() && !info}
+          describedBy="uuid-result"
+        />
+        <div id="uuid-result" aria-live="polite">
+          {check.trim() && (
+            <div className="mt-3 text-sm">
+              {info ? (
+                <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+                  <dt className="text-muted">Version</dt>
+                  <dd>{info.version}</dd>
+                  <dt className="text-muted">Variant</dt>
+                  <dd>{info.variant}</dd>
+                  {info.time && (
+                    <>
+                      <dt className="text-muted">Created</dt>
+                      <dd>{fmt.format(info.time)}</dd>
+                    </>
+                  )}
+                </dl>
+              ) : (
+                <p className="text-warn">Not a UUID. Expected 32 hex digits in 8-4-4-4-12 groups.</p>
+              )}
+            </div>
+          )}
+        </div>
       </Card>
     </div>
   )

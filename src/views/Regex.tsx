@@ -138,6 +138,7 @@ function Highlighted({ text, matches }: { text: string; matches: RegexMatch[] })
   return (
     <pre
       tabIndex={0}
+      role="region"
       aria-label="Highlighted matches"
       className="max-h-80 overflow-auto rounded-lg border border-line bg-paper px-3 py-2.5 font-mono text-[13px] leading-relaxed break-words whitespace-pre-wrap"
     >
@@ -273,7 +274,7 @@ export function Regex() {
         <p className="mt-3 text-xs text-muted">Indexes count UTF-16 code units, the same as JavaScript, so an emoji usually counts as 2.</p>
       </Card>
 
-      <Card title="Replace" aside={reply && <CopyButton text={reply.replaced} small />}>
+      <Card title="Replace" aside={reply && <CopyButton text={reply.replaced} name="result" small />}>
         <TextField label="Replacement" value={replacement} onChange={setReplacement} mono placeholder="$1, $<name> or $&" describedBy="regex-replace-help" />
         <p id="regex-replace-help" className="mt-2 text-xs text-muted">
           $&amp; is the whole match, $1 is the first group and $&lt;name&gt; is a named group. Without the g flag only the first match is replaced.

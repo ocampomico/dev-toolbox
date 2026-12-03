@@ -99,7 +99,7 @@ export function Cron() {
         </div>
       </Card>
 
-      <Card title="Meaning" aside={schedule && <CopyButton text={explanation} small />}>
+      <Card title="Meaning" aside={schedule && <CopyButton text={explanation} name="meaning" small />}>
         <p className="text-lg font-medium tracking-tight" aria-live="polite">
           {schedule ? explanation : empty ? 'Enter an expression to see what it means.' : 'Fix the error above to see what this means.'}
         </p>

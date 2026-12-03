@@ -118,7 +118,8 @@ export function Json() {
 
       {mode !== 'format' && out.table && out.table.cols.length > 0 && (
         <Card title="Table" aside={out.table.total > out.table.rows.length ? `First ${out.table.rows.length} of ${out.table.total} rows` : `${out.table.total} rows`}>
-          <div className="max-h-96 overflow-auto rounded-lg border border-line">
+          {/* Focusable so the table can be scrolled with the keyboard. */}
+          <div tabIndex={0} role="region" aria-label="Table preview" className="max-h-96 overflow-auto rounded-lg border border-line">
             <table className="w-full text-left font-mono text-[12px]">
               <thead className="sticky top-0 bg-accent-soft">
                 <tr>
