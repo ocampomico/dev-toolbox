@@ -89,7 +89,7 @@ export default function App() {
             </ul>
           </nav>
           <div className="lg:mt-auto">
-            <ThemeSwitch storageKey="dev-toolbox:theme" />
+            <ThemeSwitch />
           </div>
         </aside>
 
